@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+catboost_info/
+
+# Medical images and derived tables are never versioned
+data/
+*.nii
+*.nii.gz
+*.dcm
+*.nrrd
+*.stl
+*.csv
+*.pkl
+*.pth
