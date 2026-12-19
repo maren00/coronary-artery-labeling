@@ -9,6 +9,7 @@ from coronary_labeling.features import (
     add_transition_labels,
     feature_columns,
     load_cases,
+    shuffle_rows,
     transition_graph_features,
 )
 from coronary_labeling.models import MODEL_FACTORIES, split_by_case, train_and_predict
@@ -25,9 +26,15 @@ def main():
                         default=list(MODEL_FACTORIES), metavar="MODEL")
     parser.add_argument("--drop-node-index", action="store_true",
                         help="leave out the feature that follows the row order")
+    parser.add_argument("--shuffle-rows", type=int, metavar="SEED",
+                        help="shuffle the points of each case before computing features")
     args = parser.parse_args()
+    if args.shuffle_rows is not None and args.task == "transitions":
+        parser.error("transitions are defined by the row order and cannot be shuffled")
 
     data = load_cases(args.tables, args.artery)
+    if args.shuffle_rows is not None:
+        data = shuffle_rows(data, args.shuffle_rows)
     target, kind = "label", args.features
     if args.task == "transitions":
         data = add_graph_features(add_transition_labels(data), transition_graph_features)

@@ -11,6 +11,7 @@ from coronary_labeling.features import (
     add_transition_labels,
     feature_columns,
     load_cases,
+    shuffle_rows,
 )
 from coronary_labeling.models import MODEL_FACTORIES, split_by_case, train_and_predict
 from coronary_labeling.synthetic import synthetic_centerline
@@ -39,6 +40,21 @@ def test_node_index_follows_the_label_order(cases):
     for _, case in data.groupby(["case", "condition"]):
         assert case.sort_values("node")["label"].is_monotonic_increasing
     assert "node" not in feature_columns("graph", include_node_index=False)
+
+
+def test_shuffling_breaks_the_link_between_node_index_and_label(cases):
+    shuffled = shuffle_rows(cases)
+    assert shuffled["case"].drop_duplicates().tolist() == cases["case"].drop_duplicates().tolist()
+    data = add_graph_features(shuffled)
+    for _, case in data.groupby(["case", "condition"]):
+        assert not case.sort_values("node")["label"].is_monotonic_increasing
+
+
+def test_cases_load_in_numeric_order(tmp_path):
+    for name in ("n10", "n2", "d1"):
+        synthetic_centerline("rca").to_csv(tmp_path / f"df_rca_{name}.csv", index=False)
+    order = load_cases(tmp_path, "rca")[["condition", "case"]].drop_duplicates()
+    assert order.to_numpy().tolist() == [["Normal", 2], ["Normal", 10], ["Diseased", 1]]
 
 
 @pytest.mark.parametrize("name", MODEL_FACTORIES)

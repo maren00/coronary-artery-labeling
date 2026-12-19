@@ -8,7 +8,8 @@
   "highlights": [
     "Developed in collaboration with Hospital de la Santa Creu i Sant Pau, Barcelona",
     "40 public CCTA cases relabeled with the 18-segment SCCT model",
-    "18 classifiers compared; coordinates alone reach 0.71 point accuracy on the right artery and 0.44 on the left",
+    "18 classifiers compared; on the right artery, graph features reach 0.78 point accuracy against 0.70 with coordinates alone",
+    "Found and removed a label leak that had inflated the first reported accuracy from 0.78 to 0.93",
     "nnU-Net reaches a mean Dice of 0.823 on the proximal RCA and 0.811 on the left main"
   ],
   "hero_image": "assets/labeled_trees.png",

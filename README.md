@@ -46,7 +46,7 @@ flowchart LR
 | Topological rules | Walk the tree from its origin and choose each branch by its position along the image axes |
 | Chamber-aware rules | Same walk, but choose branches by distance to ventricles, atria and apices, segmented with TotalSegmentator [3] |
 | Classical ML, coordinates | 18 classifiers on (x, y, z) |
-| Classical ML, graph features | The same classifiers with depth, geodesic distance, visit order, degree and node index |
+| Classical ML, graph features | The same classifiers with depth, geodesic distance, visit order and degree (the first version also used the node index, see Results) |
 | Transition detection | Logistic regression that looks for the points where the segment changes |
 | GraphSAGE [4] | Two graph convolutions on the tree, coordinates as node features |
 | nnU-Net [5] | Segments directly from the CCTA image, 3D full resolution, 5 folds, 2000 epochs |
@@ -58,10 +58,13 @@ Classical models use a 70/30 split and GraphSAGE an 80/20 split. Both keep each 
 | Method | Right artery (5 segments) | Left artery (11 segments) |
 |---|---|---|
 | Coordinates, best classifier | 0.71 (SVM) | 0.44 (logistic regression) |
-| Graph features, logistic regression | 0.93 * | 0.57 * |
+| Graph features, logistic regression, first reported | 0.93 * | 0.57 * |
+| **Graph features, logistic regression, leak removed** † | **0.78** | **0.44** |
 | GraphSAGE, last training epoch | 0.65 | 0.43 |
 
-\* **Read these two with care.** The strongest feature is the node index, which is the row number of the point. The centerline tables are written one segment after another, so this number follows the reference labels and would not exist for a new, unlabeled tree. The scores are likely optimistic and were not re-measured without it. `--drop-node-index` runs the experiment without that feature.
+\* **These two are inflated by a leak.** The strongest feature was the node index, which is just the row number of the point. The centerline tables are written one segment after another, so the row number follows the reference labels and would not exist for a new, unlabeled tree.
+
+† **Corrected numbers, measured in a later rerun** on the same cases and the same test split. The rerun first reproduced the original scores (0.93 and 0.58), then dropped the node index and shuffled the points inside each case. Values are the mean of five shuffles (0.760 to 0.791 right, 0.431 to 0.451 left). With the leak removed, graph features still help on the right artery (0.70 with coordinates and the same classifier) but not on the left (0.44).
 
 <p align="center"><img src="assets/feature_importance_rca.png" width="560" alt="Mean absolute logistic regression coefficient per feature for the right coronary artery; the node index dominates"></p>
 
@@ -131,7 +134,7 @@ data/
 ```bash
 python scripts/prepare_centerlines.py data/labels data/centerlines --binary data/binary
 python scripts/train_classifiers.py data/centerlines --artery rca --features coordinates
-python scripts/train_classifiers.py data/centerlines --artery lca --features graph --drop-node-index
+python scripts/train_classifiers.py data/centerlines --artery lca --features graph --drop-node-index --shuffle-rows 0
 python scripts/train_graphsage.py data/centerlines --artery rca
 ```
 

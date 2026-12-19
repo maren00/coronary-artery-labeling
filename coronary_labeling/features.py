@@ -16,7 +16,7 @@ _CONDITIONS = {"n": "Normal", "d": "Diseased"}
 
 # Row position of the point inside its case. Centerline tables are written one
 # segment after another, so this number follows the reference labels and would not
-# be available for an unlabeled tree. It is part of the reported experiments.
+# be available for an unlabeled tree. It inflated the first reported accuracies.
 ORDER_DEPENDENT_FEATURE = "node"
 
 GRAPH_FEATURES = COORDINATES + [
@@ -41,19 +41,35 @@ def feature_columns(kind="graph", include_node_index=True):
 
 
 def load_cases(folder, artery):
-    """Load every ``df_<artery>_<n|d><number>.csv`` table into one DataFrame."""
+    """Load every ``df_<artery>_<n|d><number>.csv`` table into one DataFrame.
+
+    Cases are read in numeric order, Normal before Diseased. The train/test split
+    depends on this order, and it is the one that reproduces the reported split.
+    """
     tables = []
-    for path in sorted(Path(folder).glob(f"df_{artery}_*.csv")):
-        match = _CASE_FILE.search(path.name)
-        if not match:
-            continue
-        table = pd.read_csv(path)
-        table["case"] = int(match.group(3))
-        table["condition"] = _CONDITIONS[match.group(2)]
-        tables.append(table)
+    for condition in _CONDITIONS:
+        matches = map(_CASE_FILE.search, (str(p) for p in Path(folder).glob(f"df_{artery}_{condition}*.csv")))
+        for match in sorted(filter(None, matches), key=lambda m: int(m.group(3))):
+            table = pd.read_csv(match.string)
+            table["case"] = int(match.group(3))
+            table["condition"] = _CONDITIONS[condition]
+            tables.append(table)
     if not tables:
         raise FileNotFoundError(f"No {artery} centerline tables in {folder}")
     return pd.concat(tables, ignore_index=True)
+
+
+def shuffle_rows(df, seed=0):
+    """Shuffle the points inside each case, keeping the order of the cases.
+
+    This removes the label information carried by the row order, both from the node
+    index and from the order in which sibling branches are visited.
+    """
+    cases = [
+        case.sample(frac=1, random_state=seed + number)
+        for number, (_, case) in enumerate(df.groupby(CASE_KEYS, sort=False))
+    ]
+    return pd.concat(cases, ignore_index=True)
 
 
 def graph_features(coords):

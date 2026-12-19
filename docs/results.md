@@ -27,9 +27,43 @@ All experiments use the 40 training cases of the public ASOCA dataset, relabeled
 | QDA | 0.70 | 0.44 | – | 0.50 |
 | MLP | 0.66 | 0.34 | – | 0.50 |
 
-\* These features include the node index, which follows the order of the reference labels. The scores are likely optimistic; see the README.
+\* These features include the node index, which follows the order of the reference labels. The scores are inflated; corrected values are in the rerun below.
 
-– Left out because two records of the experiment give different values.
+– Left out because two records of the experiment give different values. The rerun below has all models.
+
+## Later rerun: graph features without the leak
+
+Measured after the original experiments, on the same 40 cases and the same test split (identical point counts for every segment). Feature code and model settings are unchanged; library builds differ slightly.
+
+| Model | RCA with index | RCA without index | LCA with index | LCA without index |
+|---|---|---|---|---|
+| Random Forest | 0.91 | 0.76 | 0.54 | 0.36 |
+| Gradient Boosting | 0.93 | 0.79 | 0.51 | 0.37 |
+| Extra Trees | 0.92 | 0.76 | 0.55 | 0.36 |
+| XGBoost | 0.90 | 0.76 | 0.53 | 0.35 |
+| Decision Tree | 0.89 | 0.71 | 0.53 | 0.32 |
+| AdaBoost | 0.70 | 0.62 | 0.37 | 0.39 |
+| LightGBM | 0.91 | 0.77 | 0.53 | 0.34 |
+| CatBoost | 0.90 | 0.74 | 0.54 | 0.34 |
+| Histogram Gradient Boosting | 0.91 | 0.76 | 0.54 | 0.34 |
+| Logistic Regression | 0.93 | 0.79 | 0.58 | 0.44 |
+| Perceptron | 0.86 | 0.70 | 0.45 | 0.31 |
+| Ridge | 0.83 | 0.75 | 0.52 | 0.45 |
+| SVM (RBF) | 0.92 | 0.76 | 0.49 | 0.39 |
+| KNN | 0.86 | 0.72 | 0.47 | 0.32 |
+| Gaussian Naive Bayes | 0.84 | 0.75 | 0.52 | 0.38 |
+| LDA | 0.92 | 0.77 | 0.55 | 0.43 |
+| QDA | 0.89 | 0.67 | 0.50 | 0.37 |
+| MLP | 0.91 | 0.74 | 0.45 | 0.36 |
+
+Dropping the index leaves a small dependence on row order, because sibling branches are visited in that order. Shuffling the points of each case removes it. Logistic regression without the index, over five shuffles:
+
+| Artery | Mean | Values |
+|---|---|---|
+| RCA | 0.780 | 0.760, 0.784, 0.786, 0.780, 0.791 |
+| LCA | 0.441 | 0.435, 0.446, 0.451, 0.431, 0.442 |
+
+These are the numbers to use when judging the method.
 
 ## nnU-Net: Dice per segment and fold
 
