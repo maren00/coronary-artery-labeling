@@ -8,7 +8,7 @@ Automatic labeling of the 18 standard coronary segments from cardiac CT: a clini
 
 *Cases from the public ASOCA dataset, relabeled with the 18-segment clinical standard.*
 
-[Full written report (open access)](https://hdl.handle.net/10230/71463) · [All result tables](docs/results.md) · [Walkthrough notebook](notebooks/01_synthetic_walkthrough.ipynb)
+[Full written report (open access)](https://repositori.upf.edu/items/098ce11d-7dfb-4ae0-8943-ca46a01f50aa) · [All result tables](docs/results.md) · [Walkthrough notebook](notebooks/01_synthetic_walkthrough.ipynb)
 
 > Research code. It is not a medical device and must not be used for diagnosis or any clinical decision.
 
