@@ -8,7 +8,7 @@ Automatic labeling of the 18 standard coronary segments from cardiac CT: a clini
 
 *Cases from the public ASOCA dataset, relabeled with the 18-segment clinical standard.*
 
-[Full written report (open access)](https://repositori.upf.edu/items/098ce11d-7dfb-4ae0-8943-ca46a01f50aa) · [All result tables](docs/results.md) · [Walkthrough notebook](notebooks/01_synthetic_walkthrough.ipynb)
+[Published paper](https://doi.org/10.1007/978-3-032-17734-6_2) · [Full written report (open access)](https://repositori.upf.edu/items/098ce11d-7dfb-4ae0-8943-ca46a01f50aa) · [All result tables](docs/results.md) · [Walkthrough notebook](notebooks/01_synthetic_walkthrough.ipynb)
 
 > Research code. It is not a medical device and must not be used for diagnosis or any clinical decision.
 
@@ -39,6 +39,7 @@ Severity per segment, the report and the priority of a patient all depend on kno
 ## Highlights
 
 - **A new ground truth.** The 40 training cases of the public ASOCA challenge [2] were relabeled in 3D with the 18-segment standard, and the labels were reviewed and validated by clinical experts of the hospital.
+- **Used in a published paper.** The segment annotations made the evaluation in [*A Clinically-Informed Benchmark for Topology-Aware Coronary Artery Segmentation*](https://doi.org/10.1007/978-3-032-17734-6_2) possible (STACOM 2025, Springer LNCS). I am a co-author. See [Publication](#publication).
 - **Clinical knowledge turned into code.** Rules built with input from cardiologists walk the arterial tree and use the distance to the heart chambers to decide which branch is which.
 - **Seven strategies on the same cases**, so their strengths and failures can be compared: geometry, two rule systems, 18 classical classifiers on two feature sets, GraphSAGE and nnU-Net.
 - **Results that were questioned.** A label leak that had inflated the best score was found, removed and measured again (see [Results](#results)).
@@ -52,6 +53,16 @@ The original ASOCA masks say where the arteries are, not their names, and many b
 | ![Original ASOCA mask next to the completed mask](assets/dataset_completion.png) | ![Binary coronary tree and the same tree divided into segments](assets/segment_annotation.png) |
 
 Half of the cases are healthy and half diseased. The main vessels appear in all or nearly all of the 40 cases, while branches such as the second obtuse marginal or the ramus intermedius appear in fewer than half, which makes them hard to learn. The masks and annotations are not distributed here.
+
+## Publication
+
+The relabeled dataset was also the basis for evaluating segmentation models in a peer-reviewed paper:
+
+> C. Acebes, A. Galdran, A. H. Moustafa, **M. Clapers**, O. Camara. **A Clinically-Informed Benchmark for Topology-Aware Coronary Artery Segmentation.** *Statistical Atlases and Computational Models of the Heart (STACOM 2025)*, Lecture Notes in Computer Science, vol. 16459, pp. 13-22. Springer, 2026. [doi:10.1007/978-3-032-17734-6_2](https://doi.org/10.1007/978-3-032-17734-6_2)
+
+The paper compares loss functions designed to preserve the topology of the vessels. With labels for every segment, performance can be measured separately for primary, secondary and tertiary branches instead of only for the whole tree. That reveals what a single score hides: the methods perform similarly on the clinically most important segments, and in the smaller branches the quality of the annotations matters more than the choice of method.
+
+The benchmark code belongs to the paper and is not part of this repository.
 
 ## Approach
 

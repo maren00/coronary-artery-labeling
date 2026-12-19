@@ -22,6 +22,7 @@
   ],
   "highlights": [
     "Developed in collaboration with Hospital de la Santa Creu i Sant Pau, Barcelona",
+    "Segment annotations used in a peer-reviewed paper at STACOM 2025 (Springer LNCS), as co-author",
     "Created a new ground truth: 40 public CT cases relabeled with the 18-segment standard and validated by the hospital's clinical experts",
     "18 classifiers compared; on the right artery, graph features reach 0.78 point accuracy against 0.70 with coordinates alone",
     "Found and removed a label leak that had inflated the first reported accuracy from 0.78 to 0.93",
@@ -32,6 +33,7 @@
   "team_size": 1,
   "featured": true,
   "links": {
-    "report": "https://repositori.upf.edu/items/098ce11d-7dfb-4ae0-8943-ca46a01f50aa"
+    "report": "https://repositori.upf.edu/items/098ce11d-7dfb-4ae0-8943-ca46a01f50aa",
+    "paper": "https://doi.org/10.1007/978-3-032-17734-6_2"
   }
 }
