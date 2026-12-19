@@ -31,6 +31,10 @@ All experiments use the 40 training cases of the public ASOCA dataset, relabeled
 
 – Left out because two records of the experiment give different values. The rerun below has all models.
 
+![Mean absolute logistic regression coefficient per feature for the right coronary artery; the node index dominates](../assets/feature_importance_rca.png)
+
+*Right artery, original experiment: the node index dominates the model, which is how the leak was noticed.*
+
 ## Later rerun: graph features without the leak
 
 Measured after the original experiments, on the same 40 cases and the same test split (identical point counts for every segment). Feature code and model settings are unchanged; library builds differ slightly.

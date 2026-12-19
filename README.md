@@ -1,24 +1,57 @@
 # Coronary Artery Labeling
 
-Automatic labeling of the 18 standard coronary artery segments from cardiac CT, comparing anatomical rules, classical machine learning, a graph neural network and nnU-Net.
+**Teaching a computer to name the coronary arteries, in collaboration with [Hospital de la Santa Creu i Sant Pau](https://www.santpau.cat), Barcelona.**
+
+Automatic labeling of the 18 standard coronary segments from cardiac CT: a clinically reviewed dataset, a centerline and graph pipeline, and seven labeling strategies, from anatomical rules to graph neural networks and nnU-Net.
 
 ![Four coronary trees from the public ASOCA dataset, relabeled by segment](assets/labeled_trees.png)
 
-*Cases from the public ASOCA dataset, relabeled with the SCCT segment definitions.*
+*Cases from the public ASOCA dataset, relabeled with the 18-segment clinical standard.*
+
+[Full written report (open access)](https://hdl.handle.net/10230/71463) · [All result tables](docs/results.md) · [Walkthrough notebook](notebooks/01_synthetic_walkthrough.ipynb)
 
 > Research code. It is not a medical device and must not be used for diagnosis or any clinical decision.
 
-## Overview
+## Why it matters
 
-To report coronary artery disease, a cardiologist needs to know which segment of the tree a lesion is in: a narrowing in the proximal LAD matters far more than one in a distal branch. Segmentation networks usually return a single binary mask, so the segment names still have to be assigned by hand.
+In coronary artery disease, *where* a narrowing is matters as much as how severe it is. A lesion in the proximal left anterior descending artery threatens a large part of the heart muscle; the same lesion in a distal branch affects far less. That is why every finding is reported by segment, following the 18-segment standard of the Society of Cardiovascular Computed Tomography (SCCT) [1].
 
-This project takes the 3D binary mask of the coronary arteries from a CT angiography (CCTA) and assigns each centerline point to one of the 18 segments defined by the Society of Cardiovascular Computed Tomography (SCCT) [1]. It was developed in collaboration with Hospital de la Santa Creu i Sant Pau, Barcelona.
+At the hospital, cardiologists identify those segments by hand. Analysing one scan takes **between twenty minutes and one hour**. This project is the labeling step of a larger effort in the hospital's cardiac imaging unit to automate that workflow:
 
-Why it is hard:
+```mermaid
+flowchart LR
+    A[CT angiography] --> B[Artery<br>segmentation]
+    B --> C["<b>Segment labeling</b><br>(this project)"]
+    C --> D[Stenosis and plaque<br>quantification]
+    D --> E[Automatic<br>report]
+    E --> F[Priority queue<br>of cases]
+    style C fill:#2a7f9e,color:#fff
+```
+
+Severity per segment, the report and the priority of a patient all depend on knowing which segment is which.
+
+**What makes it hard**
 
 - **Anatomy varies.** Several segments are optional, and branches differ in number, length and position between people.
 - **Boundaries are conventions.** Some segments end at a bifurcation, others at a change of curvature or at a fraction of the vessel length.
-- **Labeled data is scarce.** No public dataset with these labels was found, so the 40 training cases of the ASOCA challenge [2] were relabeled in 3D Slicer, with review by clinical experts.
+- **Labeled data did not exist.** No public dataset with these labels was found, so it had to be created first.
+
+## Highlights
+
+- **A new ground truth.** The 40 training cases of the public ASOCA challenge [2] were relabeled in 3D with the 18-segment standard, and the labels were reviewed and validated by clinical experts of the hospital.
+- **Clinical knowledge turned into code.** Rules built with input from cardiologists walk the arterial tree and use the distance to the heart chambers to decide which branch is which.
+- **Seven strategies on the same cases**, so their strengths and failures can be compared: geometry, two rule systems, 18 classical classifiers on two feature sets, GraphSAGE and nnU-Net.
+- **Results that were questioned.** A label leak that had inflated the best score was found, removed and measured again (see [Results](#results)).
+
+## The dataset
+
+The original ASOCA masks say where the arteries are, not their names, and many branches were cut short. The masks were completed and then divided into segments by hand in 3D Slicer, with an extra label for non-standard branches.
+
+| Completing the original mask | Assigning the segments |
+|---|---|
+| ![Original ASOCA mask next to the completed mask](assets/dataset_completion.png) | ![Binary coronary tree and the same tree divided into segments](assets/segment_annotation.png) |
+
+Half of the cases are healthy and half diseased. The main vessels appear in all or nearly all of the 40 cases, while branches such as the second obtuse marginal or the ramus intermedius appear in fewer than half, which makes them hard to learn. The masks and annotations are not distributed here.
 
 ## Approach
 
@@ -38,6 +71,8 @@ flowchart LR
 
 **Centerlines.** The mask is split into right (RCA) and left (LCA) coronary arteries by connected components. The tree is thinned to a one-voxel skeleton as a whole, so neighboring segments stay connected, and voxels become points in millimetres.
 
+![Skeleton of the whole tree combined with the division by segments](assets/skeletonization.png)
+
 **Tree graph.** Points are joined with a minimum spanning tree. Nodes with more than two neighbors are bifurcations, and the highest leaf is the vessel origin.
 
 | Strategy | Idea |
@@ -51,6 +86,12 @@ flowchart LR
 | GraphSAGE [4] | Two graph convolutions on the tree, coordinates as node features |
 | nnU-Net [5] | Segments directly from the CCTA image, 3D full resolution, 5 folds, 2000 epochs |
 
+### Rules with anatomical context
+
+The first rule system decides by direction: up, down, front, back. That depends on how the heart is oriented in the scan. The second one replaces directions with anatomy. It segments the heart chambers with TotalSegmentator and measures how far each branch runs from the ventricles, the atria and the two apices.
+
+![Heart chambers, anatomical features extracted from them, and the labeled left coronary artery](assets/chamber_overview.png)
+
 ## Results
 
 Classical models use a 70/30 split and GraphSAGE an 80/20 split. Both keep each case entirely in train or test. Accuracy is measured per centerline point.
@@ -58,15 +99,12 @@ Classical models use a 70/30 split and GraphSAGE an 80/20 split. Both keep each 
 | Method | Right artery (5 segments) | Left artery (11 segments) |
 |---|---|---|
 | Coordinates, best classifier | 0.71 (SVM) | 0.44 (logistic regression) |
-| Graph features, logistic regression, first reported | 0.93 * | 0.57 * |
-| **Graph features, logistic regression, leak removed** † | **0.78** | **0.44** |
+| **Graph features, logistic regression** † | **0.78** | **0.44** |
 | GraphSAGE, last training epoch | 0.65 | 0.43 |
 
-\* **These two are inflated by a leak.** The strongest feature was the node index, which is just the row number of the point. The centerline tables are written one segment after another, so the row number follows the reference labels and would not exist for a new, unlabeled tree.
+The structure of the tree helps on the right artery (0.78 against 0.70 with coordinates and the same classifier). On the left artery, with more and more variable branches, it does not.
 
-† **Corrected numbers, measured in a later rerun** on the same cases and the same test split. The rerun first reproduced the original scores (0.93 and 0.58), then dropped the node index and shuffled the points inside each case. Values are the mean of five shuffles (0.760 to 0.791 right, 0.431 to 0.451 left). With the leak removed, graph features still help on the right artery (0.70 with coordinates and the same classifier) but not on the left (0.44).
-
-<p align="center"><img src="assets/feature_importance_rca.png" width="560" alt="Mean absolute logistic regression coefficient per feature for the right coronary artery; the node index dominates"></p>
+† **Corrected value.** The first version of this experiment, also in the written report, gave 0.93 and 0.57. Its strongest feature was the index of each point, and the points were stored one segment after another, so the index gave away the label. The rerun reproduced the original scores on the same test split, then removed the index and shuffled the points (mean of five shuffles). Details and all 18 models are in [docs/results.md](docs/results.md).
 
 **Rule-based labeling.** Both rule sets labeled the tree they were developed on (ASOCA *Normal 1*) correctly on visual comparison with the reference. They were not evaluated on other cases, so this shows feasibility, not accuracy.
 
@@ -83,6 +121,12 @@ In three of the five folds the network never recovered most of the side branches
 ![nnU-Net prediction on a public ASOCA case with fragmented branches enlarged](assets/nnunet_prediction.png)
 
 Full tables are in [docs/results.md](docs/results.md).
+
+### What was learned
+
+- The three learning-based labelers share one weakness: they decide point by point or voxel by voxel, and an artery is not a set of independent points. Labels jump along a vessel that a person would name in one go.
+- The rules have the opposite profile. They give continuous, explainable labels, but they need a clean tree and typical anatomy.
+- The natural next step is a hybrid: let a model propose labels per branch, and let anatomy and topology decide which combinations are possible. Published methods that model topology on larger datasets report F1-scores of 0.87 to 0.96.
 
 ### Limitations
 

@@ -1,13 +1,28 @@
 {
   "title": "Coronary Artery Labeling",
   "slug": "coronary-artery-labeling",
-  "tagline": "Naming the 18 standard coronary segments from cardiac CT with anatomical rules, machine learning, graph networks and nnU-Net",
+  "tagline": "Naming the 18 standard coronary segments from cardiac CT, in collaboration with Hospital de la Santa Creu i Sant Pau",
   "category": "Medical imaging",
-  "tags": ["medical imaging", "computer vision", "3D segmentation", "graph neural networks", "cardiac CT"],
-  "tech": ["Python", "PyTorch Geometric", "nnU-Net", "scikit-learn", "NetworkX", "scikit-image", "TotalSegmentator", "3D Slicer"],
+  "tags": [
+    "medical imaging",
+    "computer vision",
+    "3D segmentation",
+    "graph neural networks",
+    "cardiac CT"
+  ],
+  "tech": [
+    "Python",
+    "PyTorch Geometric",
+    "nnU-Net",
+    "scikit-learn",
+    "NetworkX",
+    "scikit-image",
+    "TotalSegmentator",
+    "3D Slicer"
+  ],
   "highlights": [
     "Developed in collaboration with Hospital de la Santa Creu i Sant Pau, Barcelona",
-    "40 public CCTA cases relabeled with the 18-segment SCCT model",
+    "Created a new ground truth: 40 public CT cases relabeled with the 18-segment standard and validated by the hospital's clinical experts",
     "18 classifiers compared; on the right artery, graph features reach 0.78 point accuracy against 0.70 with coordinates alone",
     "Found and removed a label leak that had inflated the first reported accuracy from 0.78 to 0.93",
     "nnU-Net reaches a mean Dice of 0.823 on the proximal RCA and 0.811 on the left main"
@@ -15,5 +30,8 @@
   "hero_image": "assets/labeled_trees.png",
   "year": 2025,
   "team_size": 1,
-  "featured": true
+  "featured": true,
+  "links": {
+    "report": "https://hdl.handle.net/10230/71463"
+  }
 }
